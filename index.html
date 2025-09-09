@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>旧宅回声</title>
+<style>
+  body {
+    font-family: 'Georgia', serif;
+    background: linear-gradient(to bottom, #0b0b0b, #1a1a1a);
+    color: #eee;
+    text-align: center;
+    padding: 50px;
+    transition: background 0.5s;
+  }
+  h1 {
+    color: #ff6666;
+    font-size: 3em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px #000;
+  }
+  #story {
+    font-size: 1.3em;
+    line-height: 1.8em;
+    max-width: 800px;
+    margin: 20px auto;
+    background: rgba(0,0,0,0.5);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px #000;
+    min-height: 200px;
+    transition: all 0.3s;
+  }
+  #choices {
+    margin-top: 30px;
+  }
+  button {
+    padding: 12px 25px;
+    margin: 10px;
+    font-size: 1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: linear-gradient(to right, #ff6666, #cc0000);
+    color: #fff;
+    transition: transform 0.2s, background 0.3s;
+  }
+  button:hover {
+    transform: scale(1.1);
+    background: linear-gradient(to right, #ff9999, #ff0000);
+  }
+  .fade {
+    animation: fadeIn 0.6s;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0;}
+    to {opacity: 1;}
+  }
+</style>
+</head>
+<body>
+
+<h1>旧宅回声</h1>
+<div id="story" class="fade">你站在荒废的旧宅门前，浓雾弥漫，月光被厚厚的云层挡住，只照出一片灰色的阴影。</div>
+<div id="choices"></div>
+
+<script>
+const storyDiv = document.getElementById('story');
+const choicesDiv = document.getElementById('choices');
+
+// 剧情节点定义
+const storyNodes = {
+  start: {
+    text: "你是一名年轻的城市探险者，被一封匿名信引导到一栋荒废的旧宅。信里写道：“在午夜时分，你会听见它的低语。”你站在铁门前，浓雾弥漫。",
+    choices: [
+      {text: "进入宅子", next: "enterHouse"},
+      {text: "离开", next: "leaveHouse"}
+    ]
+  },
+  enterHouse: {
+    text: "门打开时发出沉闷的“咔哒”声，灰尘在空中缓慢飘落。走廊昏暗，墙面剥落，露出裸露的木梁。",
+    choices: [
+      {text: "调查房间", next: "investigateRoom"},
+      {text: "寻声", next: "followSound"}
+    ]
+  },
+  leaveHouse: {
+    text: "你选择离开，但迷雾中出现了一个怪影，逼你返回宅子。",
+    choices: [
+      {text: "返回宅子", next: "enterHouse"}
+    ]
+  },
+  investigateRoom: {
+    text: "房间里散落着破旧家具，床单泛黄发霉。柜子里有一本尘封的日记，字迹歪斜，仿佛写下恐惧本身。",
+    choices: [
+      {text: "翻阅日记", next: "readDiary"},
+      {text: "打开抽屉", next: "openDrawer"}
+    ]
+  },
+  followSound: {
+    text: "你跟随声音，发现墙角的隐藏门，但小心，可能有陷阱。",
+    choices: [
+      {text: "进入隐藏门", next: "hiddenDoor"},
+      {text: "忽略声音", next: "ignoreSound"}
+    ]
+  },
+  readDiary: {
+    text: "你翻阅日记，文字中闪过：'你不是唯一一个来的人'。你感到一阵寒意。",
+    choices: [
+      {text: "继续调查", next: "investigateRoom"},
+      {text: "尝试破解谜团", next: "solveMystery"}
+    ]
+  },
+  openDrawer: {
+    text: "抽屉里有一把旧钥匙和一个破损的娃娃。你觉得这房子隐藏着秘密。",
+    choices: [
+      {text: "继续调查", next: "investigateRoom"},
+      {text: "尝试破解谜团", next: "solveMystery"}
+    ]
+  },
+  hiddenDoor: {
+    text: "你进入隐藏门，发现密室，墙上刻着神秘符号，你感到旧宅的诅咒气息。",
+    choices: [
+      {text: "尝试破解谜团", next: "solveMystery"},
+      {text: "逃离", next: "escape"}
+    ]
+  },
+  ignoreSound: {
+    text: "你忽略声音，墙角的影子慢慢靠近，你感到被观察的恐惧。",
+    choices: [
+      {text: "逃离", next: "escape"},
+      {text: "尝试破解谜团", next: "solveMystery"}
+    ]
+  },
+  solveMystery: {
+    text: "你成功破解了旧宅的谜团，发现它被古老诅咒笼罩。诅咒消散，空气清新，你感到解脱。",
+    choices: [
+      {text: "结束游戏", next: "end"}
+    ]
+  },
+  escape: {
+    text: "你逃离了旧宅，但在远离的路上，仍能听到低语尾音，留下悬念。",
+    choices: [
+      {text: "结束游戏", next: "end"}
+    ]
+  },
+  end: {
+    text: "游戏结束，感谢你的探索。",
+    choices: []
+  }
+};
+
+// 显示节点函数
+function showNode(nodeKey) {
+  const node = storyNodes[nodeKey];
+  storyDiv.classList.remove('fade');
+  void storyDiv.offsetWidth; // 触发重绘，重新应用动画
+  storyDiv.classList.add('fade');
+  storyDiv.textContent = node.text;
+  choicesDiv.innerHTML = '';
+  node.choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.textContent = choice.text;
+    btn.onclick = () => showNode(choice.next);
+    choicesDiv.appendChild(btn);
+  });
+}
+
+// 开始游戏
+showNode('start');
+</script>
+
+</body>
+</html>
